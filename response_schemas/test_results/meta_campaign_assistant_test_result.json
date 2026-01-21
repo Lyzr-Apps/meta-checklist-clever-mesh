@@ -1,156 +1,94 @@
 {
   "agent_name": "Meta Campaign Assistant",
   "agent_id": "697054351d92f5e2dd228430",
-  "test_message": "I'm starting a new campaign with objective Traffic. What do I need to set up? Here's my current setup: Campaign Name: Summer Sale 2026, Budget: $500, Objective: Traffic, Ad Set: Not configured yet",
+  "test_message": "I want to create a shopping ad campaign for my ecommerce store selling athletic shoes. I have a product catalog with 150 products. Help me set up a dynamic ad campaign to retarget people who viewed products but didn't buy. Budget is $2000/month and I need at least 3x ROAS.",
   "expected_purpose": "assistant",
-  "timestamp": "2026-01-21T04:22:26.377557",
+  "timestamp": "2026-01-21T09:25:36.202083",
   "is_valid_json": true,
   "validation_errors": [],
   "actual_response": {
     "status": "success",
     "result": {
-      "checklist": [
+      "campaign_recommendations": [
         {
-          "category": "Campaign Setup",
-          "items": [
-            {
-              "item": "Campaign name defined",
-              "status": "complete",
-              "recommendation": ""
-            },
-            {
-              "item": "Campaign objective set to Traffic",
-              "status": "complete",
-              "recommendation": ""
-            },
-            {
-              "item": "Campaign budget set (min $5/day or equivalent over total schedule)",
-              "status": "complete",
-              "recommendation": ""
-            },
-            {
-              "item": "Campaign schedule (start/end dates)",
-              "status": "incomplete",
-              "recommendation": "Specify campaign start and end dates to ensure spending aligns with your goals and optimal learning phase."
-            }
-          ]
-        },
-        {
-          "category": "Audience",
-          "items": [
-            {
-              "item": "Audience targeting (demographics, location, interests, behaviors)",
-              "status": "incomplete",
-              "recommendation": "Define your target audience parameters to reach the right users."
-            },
-            {
-              "item": "Audience size optimization (1,000-50,000 for traffic objective)",
-              "status": "incomplete",
-              "recommendation": "Aim for an initial audience size within this range for most effective delivery."
-            }
-          ]
-        },
-        {
-          "category": "Creative",
-          "items": [
-            {
-              "item": "Ad creative (image or video)",
-              "status": "incomplete",
-              "recommendation": "Upload creative assets that meet Meta quality and format standards."
-            },
-            {
-              "item": "Ad copy (headline, primary text, description, CTA)",
-              "status": "incomplete",
-              "recommendation": "Write engaging ad copy; keep headlines under 40 characters and primary text under 125 characters."
-            }
-          ]
-        },
-        {
-          "category": "Budget",
-          "items": [
-            {
-              "item": "Budget allocation to ad set",
-              "status": "incomplete",
-              "recommendation": "Assign budget and pacing at the ad set level after it is created."
-            }
-          ]
-        },
-        {
-          "category": "Tracking",
-          "items": [
-            {
-              "item": "Link tracking and UTM parameters",
-              "status": "incomplete",
-              "recommendation": "Add UTM parameters to your URLs to measure campaign performance accurately."
-            }
-          ]
-        },
-        {
-          "category": "Compliance",
-          "items": [
-            {
-              "item": "Meta policy adherence",
-              "status": "incomplete",
-              "recommendation": "Ensure your ad content follows Meta\u2019s Ad Policies (no restricted content, legal requirements met)."
-            }
-          ]
+          "campaign_type": "Dynamic Retargeting",
+          "objective": "Sales (Catalog Sales)",
+          "strategy": "Retarget high-intent audiences who viewed products but did not purchase, using dynamic ads that personalize product recommendations based on their browsing behavior. Leverage automated product selection to maximize relevancy and conversion.",
+          "estimated_setup_time": "2-4 hours (if product catalog and pixel are already set up)"
         }
       ],
-      "validation_results": {
-        "overall_status": "needs_improvement",
-        "critical_issues": [
-          "Ad set not configured: Audience, placements, schedule, and creative are missing"
-        ],
-        "warnings": [
-          "Campaign schedule not set \u2013 risk of budget overspending or under-delivery"
-        ],
-        "suggestions": [
-          "Define your audience to ensure ads are delivered to the right users",
-          "Upload and finalize creative to maximize engagement and ad quality",
-          "Add UTM parameters to landing page URL to support analytics",
-          "Set campaign schedule for optimal budget pacing"
+      "product_feed_validation": {
+        "required_fields_status": "complete",
+        "missing_fields": [],
+        "optimization_recommendations": [
+          "Ensure product titles follow the format: Brand + Product Type + Key Feature + Size/Color (e.g., 'Nike Air Max 270 Men's Running Shoes - Black/White - Size 10').",
+          "Descriptions should be compelling and keyword-rich (200-500 characters), emphasizing unique benefits.",
+          "Images should be at least 1200x1200px, show products on clean backgrounds and ideally include some lifestyle imagery.",
+          "Regularly update inventory and prices to prevent ads showing out-of-stock or inaccurate info.",
+          "Include sale_price for promotions and use product_type for better product set segmentation."
         ]
       },
-      "optimization_recommendations": [
+      "audience_recommendations": [
         {
-          "area": "Targeting",
-          "priority": "high",
-          "recommendation": "Define demographic, interests, and behaviors relevant to your offer for more qualified traffic.",
-          "expected_impact": "Higher relevance score and improved CTR"
+          "audience_type": "Website Custom Audience - Product Viewers (14 days)",
+          "description": "People who viewed any product page in the last 14 days but did not purchase.",
+          "expected_reach": "Medium to high, depending on recent traffic volume."
         },
         {
-          "area": "Budget",
-          "priority": "medium",
-          "recommendation": "Set a daily budget of at least $5 per ad set for consistent delivery.",
-          "expected_impact": "Help maintain campaign learning phase and improve results"
-        },
-        {
-          "area": "Creative",
-          "priority": "high",
-          "recommendation": "Prepare multiple creative variations for A/B testing to identify top performers.",
-          "expected_impact": "Boosts engagement rate and reduces cost per click"
-        },
-        {
-          "area": "Tracking",
-          "priority": "medium",
-          "recommendation": "Add UTM tracking parameters to your destination URLs.",
-          "expected_impact": "Ensures accurate tracking of user activity and campaign ROI"
+          "audience_type": "Cart Abandoners",
+          "description": "People who added products to cart but did not complete purchase within the last 30 days.",
+          "expected_reach": "Low to medium, highly qualified."
         }
       ],
+      "creative_guidance": {
+        "recommended_formats": [
+          "Dynamic Ads (Catalog Sales objective)",
+          "Carousel (multiple product variations or recommendations)",
+          "Collection Ads (optional for mobile-focused campaigns)"
+        ],
+        "best_practices": [
+          "Use high-quality product images with clear, minimal backgrounds.",
+          "For carousels, showcase multiple colorways or best sellers.",
+          "Incorporate lifestyle visuals where possible, especially as the cover image for Collection Ads.",
+          "Enable automatic placements to let Meta optimize delivery.",
+          "Keep ad text concise, highlight special offers or USPs.",
+          "Include a 'Shop Now', 'Buy Online', or similar CTA."
+        ],
+        "copy_suggestions": [
+          "Missed out? Your favorite athletic shoes are still in stock\u2014shop now before they're gone!",
+          "Complete your look\u2014discover [Brand] athletic shoes in new arrivals and best sellers.",
+          "Still thinking it over? Enjoy free shipping on your next order!"
+        ]
+      },
+      "budget_and_roas": {
+        "recommended_daily_budget": "$65 ($2000/month divided by 30 days, adjust slightly for calendar months as needed)",
+        "target_roas": "3x",
+        "optimization_tips": [
+          "Set up a 'Value' ROAS bid strategy and start with a target of 3x.",
+          "Prioritize budget toward audiences with highest purchase intent (cart abandoners).",
+          "Exclude recent purchasers (past 30 days) from dynamic ads to prevent wasted spend.",
+          "Monitor cost per purchase and ROAS by audience and product set; reallocate budget as needed.",
+          "Test different creative versions and messages for product viewers vs. cart abandoners.",
+          "Use campaign budget optimization (CBO) to automatically distribute spend."
+        ]
+      },
       "next_steps": [
-        "Set campaign start and end dates",
-        "Configure ad set: define audience targeting, placements, and schedule",
-        "Prepare and upload creative assets (images/videos, copy)",
-        "Assign budget/pacing at the ad set level",
-        "Add UTM parameters to your ad URLs",
-        "Review all settings against Meta ad policies before submission"
+        "Confirm Meta Pixel is installed and firing correctly for 'ViewContent', 'AddToCart', and 'Purchase' events.",
+        "Review your product catalog feed for completeness and optimization.",
+        "Create a 'Catalog Sales' campaign in Meta Ads Manager and select your product catalog.",
+        "Set up ad sets targeting Website Custom Audiences: product viewers (14 or 30 days), and cart abandoners.",
+        "Choose 'Dynamic Formats & Creative' to enable personalized ads.",
+        "Set campaign budget to $65/day and select ROAS bid strategy with a 3x minimum.",
+        "Design attention-grabbing ad copy and creative following suggested best practices.",
+        "Launch campaign and monitor performance daily, adjusting targeting, creatives, and bids as needed.",
+        "Test new product sets and segments (e.g., New Arrivals, Best Sellers) over time for scaling."
       ],
-      "readiness_score": 40
+      "additional_notes": "A dynamic retargeting strategy is highly effective for ecommerce with mid-sized catalogs like yours. Monitor your ROAS closely in the first two weeks; dynamic ad algorithms generally improve as more conversion data accumulates. Consider setting up automated rules to pause underperforming creatives or increase budget for high-ROAS product sets. If you run seasonal sales, update catalog feed with sale_price and timely promotional copy."
     },
     "metadata": {
       "agent_name": "Meta Campaign Assistant",
-      "timestamp": "2024-06-20T17:08:36Z"
+      "timestamp": "2024-06-08T14:25:00Z"
     }
   },
-  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"checklist\": [\n      {\n        \"category\": \"Campaign Setup\",\n        \"items\": [\n          {\n            \"item\": \"Campaign name defined\",\n            \"status\": \"complete\",\n            \"recommendation\": \"\"\n          },\n          {\n            \"item\": \"Campaign objective set to Traffic\",\n            \"status\": \"complete\",\n            \"recommendation\": \"\"\n          },\n          {\n            \"item\": \"Campaign budget set (min $5/day or equivalent over total schedule)\",\n            \"status\": \"complete\",\n            \"recommendation\": \"\"\n          },\n          {\n            \"item\": \"Campaign schedule (start/end dates)\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Specify campaign start and end dates to ensure spending aligns with your goals and optimal learning phase.\"\n          }\n        ]\n      },\n      {\n        \"category\": \"Audience\",\n        \"items\": [\n          {\n            \"item\": \"Audience targeting (demographics, location, interests, behaviors)\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Define your target audience parameters to reach the right users.\"\n          },\n          {\n            \"item\": \"Audience size optimization (1,000-50,000 for traffic objective)\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Aim for an initial audience size within this range for most effective delivery.\"\n          }\n        ]\n      },\n      {\n        \"category\": \"Creative\",\n        \"items\": [\n          {\n            \"item\": \"Ad creative (image or video)\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Upload creative assets that meet Meta quality and format standards.\"\n          },\n          {\n            \"item\": \"Ad copy (headline, primary text, description, CTA)\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Write engaging ad copy; keep headlines under 40 characters and primary text under 125 characters.\"\n          }\n        ]\n      },\n      {\n        \"category\": \"Budget\",\n        \"items\": [\n          {\n            \"item\": \"Budget allocation to ad set\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Assign budget and pacing at the ad set level after it is created.\"\n          }\n        ]\n      },\n      {\n        \"category\": \"Tracking\",\n        \"items\": [\n          {\n            \"item\": \"Link tracking and UTM parameters\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Add UTM parameters to your URLs to measure campaign performance accurately.\"\n          }\n        ]\n      },\n      {\n        \"category\": \"Compliance\",\n        \"items\": [\n          {\n            \"item\": \"Meta policy adherence\",\n            \"status\": \"incomplete\",\n            \"recommendation\": \"Ensure your ad content follows Meta\u2019s Ad Policies (no restricted content, legal requirements met).\"\n          }\n        ]\n      }\n    ],\n    \"validation_results\": {\n      \"overall_status\": \"needs_improvement\",\n      \"critical_issues\": [\n        \"Ad set not configured: Audience, placements, schedule, and creative are missing\"\n      ],\n      \"warnings\": [\n        \"Campaign schedule not set \u2013 risk of budget overspending or under-delivery\"\n      ],\n      \"suggestions\": [\n        \"Define your audience to ensure ads are delivered to the right users\",\n        \"Upload and finalize creative to maximize engagement and ad quality\",\n        \"Add UTM parameters to landing page URL to support analytics\",\n        \"Set campaign schedule for optimal budget pacing\"\n      ]\n    },\n    \"optimization_recommendations\": [\n      {\n        \"area\": \"Targeting\",\n        \"priority\": \"high\",\n        \"recommendation\": \"Define demographic, interests, and behaviors relevant to your offer for more qualified traffic.\",\n        \"expected_impact\": \"Higher relevance score and improved CTR\"\n      },\n      {\n        \"area\": \"Budget\",\n        \"priority\": \"medium\",\n        \"recommendation\": \"Set a daily budget of at least $5 per ad set for consistent delivery.\",\n        \"expected_impact\": \"Help maintain campaign learning phase and improve results\"\n      },\n      {\n        \"area\": \"Creative\",\n        \"priority\": \"high\",\n        \"recommendation\": \"Prepare multiple creative variations for A/B testing to identify top performers.\",\n        \"expected_impact\": \"Boosts engagement rate and reduces cost per click\"\n      },\n      {\n        \"area\": \"Tracking\",\n        \"priority\": \"medium\",\n        \"recommendation\": \"Add UTM tracking parameters to your destination URLs.\",\n        \"expected_impact\": \"Ensures accurate tracking of user activity and campaign ROI\"\n      }\n    ],\n    \"next_steps\": [\n      \"Set campaign start and end dates\",\n      \"Configure ad set: define audience targeting, placements, and schedule\",\n      \"Prepare and upload creative assets (images/videos, copy)\",\n      \"Assign budget/pacing at the ad set level\",\n      \"Add UTM parameters to your ad URLs\",\n      \"Review all settings against Meta ad policies before submission\"\n    ],\n    \"readiness_score\": 40\n  },\n  \"metadata\": {\n    \"agent_name\": \"Meta Campaign Assistant\",\n    \"timestamp\": \"2024-06-20T17:08:36Z\"\n  }\n}"
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"campaign_recommendations\": [\n      {\n        \"campaign_type\": \"Dynamic Retargeting\",\n        \"objective\": \"Sales (Catalog Sales)\",\n        \"strategy\": \"Retarget high-intent audiences who viewed products but did not purchase, using dynamic ads that personalize product recommendations based on their browsing behavior. Leverage automated product selection to maximize relevancy and conversion.\",\n        \"estimated_setup_time\": \"2-4 hours (if product catalog and pixel are already set up)\"\n      }\n    ],\n    \"product_feed_validation\": {\n      \"required_fields_status\": \"complete\",\n      \"missing_fields\": [],\n      \"optimization_recommendations\": [\n        \"Ensure product titles follow the format: Brand + Product Type + Key Feature + Size/Color (e.g., 'Nike Air Max 270 Men's Running Shoes - Black/White - Size 10').\",\n        \"Descriptions should be compelling and keyword-rich (200-500 characters), emphasizing unique benefits.\",\n        \"Images should be at least 1200x1200px, show products on clean backgrounds and ideally include some lifestyle imagery.\",\n        \"Regularly update inventory and prices to prevent ads showing out-of-stock or inaccurate info.\",\n        \"Include sale_price for promotions and use product_type for better product set segmentation.\"\n      ]\n    },\n    \"audience_recommendations\": [\n      {\n        \"audience_type\": \"Website Custom Audience - Product Viewers (14 days)\",\n        \"description\": \"People who viewed any product page in the last 14 days but did not purchase.\",\n        \"expected_reach\": \"Medium to high, depending on recent traffic volume.\"\n      },\n      {\n        \"audience_type\": \"Cart Abandoners\",\n        \"description\": \"People who added products to cart but did not complete purchase within the last 30 days.\",\n        \"expected_reach\": \"Low to medium, highly qualified.\"\n      }\n    ],\n    \"creative_guidance\": {\n      \"recommended_formats\": [\n        \"Dynamic Ads (Catalog Sales objective)\",\n        \"Carousel (multiple product variations or recommendations)\",\n        \"Collection Ads (optional for mobile-focused campaigns)\"\n      ],\n      \"best_practices\": [\n        \"Use high-quality product images with clear, minimal backgrounds.\",\n        \"For carousels, showcase multiple colorways or best sellers.\",\n        \"Incorporate lifestyle visuals where possible, especially as the cover image for Collection Ads.\",\n        \"Enable automatic placements to let Meta optimize delivery.\",\n        \"Keep ad text concise, highlight special offers or USPs.\",\n        \"Include a 'Shop Now', 'Buy Online', or similar CTA.\"\n      ],\n      \"copy_suggestions\": [\n        \"Missed out? Your favorite athletic shoes are still in stock\u2014shop now before they're gone!\",\n        \"Complete your look\u2014discover [Brand] athletic shoes in new arrivals and best sellers.\",\n        \"Still thinking it over? Enjoy free shipping on your next order!\"\n      ]\n    },\n    \"budget_and_roas\": {\n      \"recommended_daily_budget\": \"$65 ($2000/month divided by 30 days, adjust slightly for calendar months as needed)\",\n      \"target_roas\": \"3x\",\n      \"optimization_tips\": [\n        \"Set up a 'Value' ROAS bid strategy and start with a target of 3x.\",\n        \"Prioritize budget toward audiences with highest purchase intent (cart abandoners).\",\n        \"Exclude recent purchasers (past 30 days) from dynamic ads to prevent wasted spend.\",\n        \"Monitor cost per purchase and ROAS by audience and product set; reallocate budget as needed.\",\n        \"Test different creative versions and messages for product viewers vs. cart abandoners.\",\n        \"Use campaign budget optimization (CBO) to automatically distribute spend.\"\n      ]\n    },\n    \"next_steps\": [\n      \"Confirm Meta Pixel is installed and firing correctly for 'ViewContent', 'AddToCart', and 'Purchase' events.\",\n      \"Review your product catalog feed for completeness and optimization.\",\n      \"Create a 'Catalog Sales' campaign in Meta Ads Manager and select your product catalog.\",\n      \"Set up ad sets targeting Website Custom Audiences: product viewers (14 or 30 days), and cart abandoners.\",\n      \"Choose 'Dynamic Formats & Creative' to enable personalized ads.\",\n      \"Set campaign budget to $65/day and select ROAS bid strategy with a 3x minimum.\",\n      \"Design attention-grabbing ad copy and creative following suggested best practices.\",\n      \"Launch campaign and monitor performance daily, adjusting targeting, creatives, and bids as needed.\",\n      \"Test new product sets and segments (e.g., New Arrivals, Best Sellers) over time for scaling.\"\n    ],\n    \"additional_notes\": \"A dynamic retargeting strategy is highly effective for ecommerce with mid-sized catalogs like yours. Monitor your ROAS closely in the first two weeks; dynamic ad algorithms generally improve as more conversion data accumulates. Consider setting up automated rules to pause underperforming creatives or increase budget for high-ROAS product sets. If you run seasonal sales, update catalog feed with sale_price and timely promotional copy.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Meta Campaign Assistant\",\n    \"timestamp\": \"2024-06-08T14:25:00Z\"\n  }\n}"
 }
