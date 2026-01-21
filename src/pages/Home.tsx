@@ -1,43 +1,31 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
-  Plus,
   ChevronRight,
   CheckCircle,
   AlertCircle,
   AlertTriangle,
-  Info,
   Target,
   Users,
-  Image as ImageIcon,
-  DollarSign,
-  BarChart,
-  Settings,
-  Send,
-  Loader2,
-  Save,
-  Calendar,
   MapPin,
   TrendingUp,
   Sparkles,
-  FileText,
-  Play,
-  Eye,
-  Edit,
-  RefreshCw
+  Loader2,
+  Lightbulb,
+  Zap,
+  Calendar,
+  DollarSign,
+  Send,
+  Brain
 } from 'lucide-react'
 import { callAIAgent } from '@/utils/aiAgent'
 import type { NormalizedAgentResponse } from '@/utils/aiAgent'
@@ -81,18 +69,8 @@ interface AgentResult {
 }
 
 interface CampaignData {
-  // Campaign Level
   campaignName: string
-  buyingType: string
   objective: string
-  specialAdCategories: string[]
-  campaignBudgetOptimization: boolean
-  abTestEnabled: boolean
-
-  // Ad Set Level
-  adSetName: string
-  conversionLocation: string
-  performanceGoal: string
   budget: string
   budgetType: string
   startDate: string
@@ -101,31 +79,12 @@ interface CampaignData {
   ageMin: string
   ageMax: string
   gender: string
-  detailedTargeting: string
-  placementType: string
-
-  // Ad Level
-  adName: string
-  facebookPage: string
-  instagramAccount: string
-  adFormat: string
+  interests: string
   primaryText: string
   headline: string
   description: string
   ctaButton: string
   destinationUrl: string
-  utmParameters: string
-}
-
-interface Campaign {
-  id: string
-  name: string
-  objective: string
-  status: 'draft' | 'active' | 'paused' | 'completed'
-  completionPercentage: number
-  lastModified: string
-  budget: number
-  readinessScore: number
 }
 
 // =============================================================================
@@ -134,955 +93,355 @@ interface Campaign {
 
 const AGENT_ID = "697054351d92f5e2dd228430"
 
+// Campaign objectives with guidance
+const OBJECTIVES = [
+  {
+    value: 'Awareness',
+    label: 'Awareness',
+    description: 'Increase brand awareness and reach',
+    useCase: 'Best for: New brands, product launches',
+    icon: Sparkles
+  },
+  {
+    value: 'Traffic',
+    label: 'Traffic',
+    description: 'Drive people to your website or app',
+    useCase: 'Best for: Blog posts, product pages',
+    icon: TrendingUp
+  },
+  {
+    value: 'Engagement',
+    label: 'Engagement',
+    description: 'Get more likes, comments, shares',
+    useCase: 'Best for: Social media growth, community building',
+    icon: Users
+  },
+  {
+    value: 'Leads',
+    label: 'Leads',
+    description: 'Collect contact information',
+    useCase: 'Best for: Email list building, sign-ups',
+    icon: Target
+  },
+  {
+    value: 'Sales',
+    label: 'Sales',
+    description: 'Drive purchases and conversions',
+    useCase: 'Best for: E-commerce, product sales',
+    icon: DollarSign
+  }
+]
+
+const CTA_BUTTONS = [
+  { value: 'Learn More', label: 'Learn More', bestFor: 'Awareness, Traffic' },
+  { value: 'Shop Now', label: 'Shop Now', bestFor: 'Sales' },
+  { value: 'Sign Up', label: 'Sign Up', bestFor: 'Leads' },
+  { value: 'Download', label: 'Download', bestFor: 'Leads, Traffic' },
+  { value: 'Get Quote', label: 'Get Quote', bestFor: 'Leads' },
+  { value: 'Contact Us', label: 'Contact Us', bestFor: 'Leads' }
+]
+
 // =============================================================================
-// Sub-Components (defined outside to prevent re-creation)
+// Sub-Components
 // =============================================================================
 
-function DashboardView({ onCreateCampaign, campaigns, onEditCampaign }: {
-  onCreateCampaign: () => void
-  campaigns: Campaign[]
-  onEditCampaign: (id: string) => void
+function ObjectiveSelector({ value, onChange, onSelect }: {
+  value: string
+  onChange: (value: string) => void
+  onSelect: () => void
 }) {
-  const activeCampaigns = campaigns.filter(c => c.status === 'active').length
-  const draftCampaigns = campaigns.filter(c => c.status === 'draft').length
-
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Campaign Dashboard</h1>
-          <p className="text-gray-500 mt-1">Manage your Meta advertising campaigns</p>
-        </div>
-        <Button onClick={onCreateCampaign} size="lg" className="bg-blue-600 hover:bg-blue-700">
-          <Plus className="h-5 w-5 mr-2" />
-          Create Campaign
-        </Button>
-      </div>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription>Active Campaigns</CardDescription>
-            <CardTitle className="text-3xl text-blue-600">{activeCampaigns}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center text-sm text-gray-600">
-              <TrendingUp className="h-4 w-4 mr-1 text-green-600" />
-              <span>Running campaigns</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription>Draft Campaigns</CardDescription>
-            <CardTitle className="text-3xl text-amber-600">{draftCampaigns}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center text-sm text-gray-600">
-              <FileText className="h-4 w-4 mr-1 text-amber-600" />
-              <span>Campaigns in progress</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardDescription>Total Budget</CardDescription>
-            <CardTitle className="text-3xl text-emerald-600">
-              ${campaigns.reduce((sum, c) => sum + c.budget, 0).toLocaleString()}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center text-sm text-gray-600">
-              <DollarSign className="h-4 w-4 mr-1 text-emerald-600" />
-              <span>Across all campaigns</span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Campaigns Grid */}
+    <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Your Campaigns</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {campaigns.map((campaign) => (
-            <Card key={campaign.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => onEditCampaign(campaign.id)}>
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <CardTitle className="text-lg">{campaign.name}</CardTitle>
-                  <Badge variant={
-                    campaign.status === 'active' ? 'default' :
-                    campaign.status === 'draft' ? 'secondary' : 'outline'
-                  }>
-                    {campaign.status}
-                  </Badge>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Choose Your Campaign Objective</h3>
+        <p className="text-sm text-gray-600">This determines how Meta optimizes your campaign</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {OBJECTIVES.map((obj) => {
+          const Icon = obj.icon
+          const isSelected = value === obj.value
+
+          return (
+            <button
+              key={obj.value}
+              type="button"
+              onClick={() => {
+                onChange(obj.value)
+                onSelect()
+              }}
+              className={cn(
+                "p-4 rounded-lg border-2 text-left transition-all",
+                isSelected
+                  ? "border-blue-500 bg-blue-50 shadow-md"
+                  : "border-gray-200 hover:border-blue-300 hover:shadow-sm"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0",
+                  isSelected ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600"
+                )}>
+                  <Icon className="h-5 w-5" />
                 </div>
-                <CardDescription className="flex items-center gap-1 mt-1">
-                  <Target className="h-3 w-3" />
-                  {campaign.objective}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="text-gray-600">Completion</span>
-                    <span className="font-medium">{campaign.completionPercentage}%</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h4 className={cn(
+                      "font-semibold",
+                      isSelected ? "text-blue-900" : "text-gray-900"
+                    )}>
+                      {obj.label}
+                    </h4>
+                    {isSelected && <CheckCircle className="h-4 w-4 text-blue-600" />}
                   </div>
-                  <Progress value={campaign.completionPercentage} className="h-2" />
+                  <p className="text-sm text-gray-600 mb-1">{obj.description}</p>
+                  <p className="text-xs text-gray-500">{obj.useCase}</p>
                 </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Readiness Score</span>
-                  <span className={cn(
-                    "font-semibold",
-                    campaign.readinessScore >= 80 ? "text-green-600" :
-                    campaign.readinessScore >= 50 ? "text-amber-600" : "text-red-600"
-                  )}>
-                    {campaign.readinessScore}/100
-                  </span>
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-500 flex items-center gap-1">
-                    <Calendar className="h-3 w-3" />
-                    {campaign.lastModified}
-                  </span>
-                  <span className="font-medium text-gray-900">${campaign.budget}</span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </div>
+            </button>
+          )
+        })}
       </div>
     </div>
   )
 }
 
-function StageIndicator({ currentStage, readinessScore }: { currentStage: string, readinessScore: number }) {
-  const stages = [
-    { id: 'campaign', label: 'Campaign', icon: Target },
-    { id: 'adset', label: 'Ad Set', icon: Users },
-    { id: 'ad', label: 'Ad', icon: ImageIcon }
-  ]
-
-  const currentIndex = stages.findIndex(s => s.id === currentStage)
+function FieldWithAI({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'input',
+  maxLength,
+  hint,
+  aiSuggestion,
+  validationStatus,
+  required = false,
+  rows = 3
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  type?: 'input' | 'textarea'
+  maxLength?: number
+  hint?: string
+  aiSuggestion?: string
+  validationStatus?: 'good' | 'warning' | 'error'
+  required?: boolean
+  rows?: number
+}) {
+  const [showAI, setShowAI] = useState(false)
 
   return (
     <div className="space-y-2">
-      {stages.map((stage, index) => {
-        const Icon = stage.icon
-        const isActive = stage.id === currentStage
-        const isCompleted = index < currentIndex
-
-        return (
-          <div key={stage.id} className={cn(
-            "flex items-center gap-3 p-3 rounded-lg transition-colors",
-            isActive ? "bg-blue-50 border-2 border-blue-500" :
-            isCompleted ? "bg-green-50" : "bg-gray-50"
-          )}>
-            <div className={cn(
-              "h-8 w-8 rounded-full flex items-center justify-center",
-              isActive ? "bg-blue-500 text-white" :
-              isCompleted ? "bg-green-500 text-white" : "bg-gray-300 text-gray-600"
-            )}>
-              {isCompleted ? <CheckCircle className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
-            </div>
-            <span className={cn(
-              "font-medium",
-              isActive ? "text-blue-900" : isCompleted ? "text-green-900" : "text-gray-600"
-            )}>
-              {stage.label}
-            </span>
-          </div>
-        )
-      })}
-
-      <Separator className="my-4" />
-
-      <div className="p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">Readiness Score</span>
+      <div className="flex items-center justify-between">
+        <Label className="text-sm font-medium">
+          {label} {required && <span className="text-red-500">*</span>}
+        </Label>
+        {maxLength && (
           <span className={cn(
-            "text-2xl font-bold",
-            readinessScore >= 80 ? "text-green-600" :
-            readinessScore >= 50 ? "text-amber-600" : "text-red-600"
+            "text-xs",
+            value.length > maxLength * 0.9 ? "text-amber-600" : "text-gray-500"
           )}>
-            {readinessScore}
+            {value.length}/{maxLength}
           </span>
-        </div>
-        <Progress value={readinessScore} className="h-3" />
-        <p className="text-xs text-gray-600 mt-2">
-          {readinessScore >= 80 ? "Ready to launch!" :
-           readinessScore >= 50 ? "Almost ready, complete required items" :
-           "Complete setup to launch campaign"}
+        )}
+      </div>
+
+      {type === 'textarea' ? (
+        <Textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          rows={rows}
+          className={cn(
+            validationStatus === 'good' && "border-green-500 focus-visible:ring-green-500",
+            validationStatus === 'warning' && "border-amber-500 focus-visible:ring-amber-500",
+            validationStatus === 'error' && "border-red-500 focus-visible:ring-red-500"
+          )}
+        />
+      ) : (
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          className={cn(
+            validationStatus === 'good' && "border-green-500 focus-visible:ring-green-500",
+            validationStatus === 'warning' && "border-amber-500 focus-visible:ring-amber-500",
+            validationStatus === 'error' && "border-red-500 focus-visible:ring-red-500"
+          )}
+        />
+      )}
+
+      {hint && (
+        <p className="text-xs text-gray-500 flex items-center gap-1">
+          <Lightbulb className="h-3 w-3" />
+          {hint}
         </p>
-      </div>
+      )}
+
+      {aiSuggestion && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => setShowAI(!showAI)}
+            className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"
+          >
+            <Sparkles className="h-3 w-3" />
+            {showAI ? 'Hide AI suggestion' : 'View AI suggestion'}
+          </button>
+          {showAI && (
+            <div className="mt-2 p-3 bg-purple-50 border border-purple-200 rounded-lg">
+              <div className="flex items-start gap-2">
+                <Brain className="h-4 w-4 text-purple-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-purple-900">{aiSuggestion}</p>
+                  <button
+                    type="button"
+                    onClick={() => onChange(aiSuggestion)}
+                    className="mt-2 text-xs text-purple-700 hover:text-purple-800 font-medium"
+                  >
+                    Use this suggestion
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {validationStatus === 'good' && value && (
+        <div className="flex items-center gap-1 text-xs text-green-600">
+          <CheckCircle className="h-3 w-3" />
+          <span>Looks good!</span>
+        </div>
+      )}
+      {validationStatus === 'warning' && value && (
+        <div className="flex items-center gap-1 text-xs text-amber-600">
+          <AlertTriangle className="h-3 w-3" />
+          <span>Could be improved</span>
+        </div>
+      )}
+      {validationStatus === 'error' && !value && required && (
+        <div className="flex items-center gap-1 text-xs text-red-600">
+          <AlertCircle className="h-3 w-3" />
+          <span>This field is required</span>
+        </div>
+      )}
     </div>
   )
 }
 
-function CampaignFields({ data, onChange }: {
-  data: CampaignData
-  onChange: (field: keyof CampaignData, value: any) => void
-}) {
+function OptimizationCard({ recommendation }: { recommendation: OptimizationRecommendation }) {
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Target className="h-5 w-5 text-blue-600" />
-          Campaign Settings
-        </h3>
-
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="campaignName">Campaign Name *</Label>
-            <Input
-              id="campaignName"
-              value={data.campaignName}
-              onChange={(e) => onChange('campaignName', e.target.value)}
-              placeholder="e.g., Summer Sale 2026"
-              className="mt-1"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="objective">Campaign Objective *</Label>
-            <Select value={data.objective} onValueChange={(v) => onChange('objective', v)}>
-              <SelectTrigger id="objective" className="mt-1">
-                <SelectValue placeholder="Select objective" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Awareness">Awareness</SelectItem>
-                <SelectItem value="Traffic">Traffic</SelectItem>
-                <SelectItem value="Engagement">Engagement</SelectItem>
-                <SelectItem value="Leads">Leads</SelectItem>
-                <SelectItem value="Sales">Sales</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="buyingType">Buying Type</Label>
-            <Select value={data.buyingType} onValueChange={(v) => onChange('buyingType', v)}>
-              <SelectTrigger id="buyingType" className="mt-1">
-                <SelectValue placeholder="Select buying type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Auction">Auction</SelectItem>
-                <SelectItem value="Reservation">Reservation</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-            <div>
-              <Label htmlFor="cbo" className="font-medium">Campaign Budget Optimization</Label>
-              <p className="text-xs text-gray-500 mt-1">Let Meta optimize budget across ad sets</p>
-            </div>
-            <Switch
-              id="cbo"
-              checked={data.campaignBudgetOptimization}
-              onCheckedChange={(checked) => onChange('campaignBudgetOptimization', checked)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-            <div>
-              <Label htmlFor="abtest" className="font-medium">A/B Testing</Label>
-              <p className="text-xs text-gray-500 mt-1">Test different strategies</p>
-            </div>
-            <Switch
-              id="abtest"
-              checked={data.abTestEnabled}
-              onCheckedChange={(checked) => onChange('abTestEnabled', checked)}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function AdSetFields({ data, onChange }: {
-  data: CampaignData
-  onChange: (field: keyof CampaignData, value: any) => void
-}) {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Users className="h-5 w-5 text-blue-600" />
-          Ad Set Configuration
-        </h3>
-
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="adSetName">Ad Set Name *</Label>
-            <Input
-              id="adSetName"
-              value={data.adSetName}
-              onChange={(e) => onChange('adSetName', e.target.value)}
-              placeholder="e.g., Summer Sale - US Audience"
-              className="mt-1"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="budget">Budget *</Label>
-              <div className="relative mt-1">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  id="budget"
-                  type="number"
-                  value={data.budget}
-                  onChange={(e) => onChange('budget', e.target.value)}
-                  placeholder="500"
-                  className="pl-9"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="budgetType">Budget Type *</Label>
-              <Select value={data.budgetType} onValueChange={(v) => onChange('budgetType', v)}>
-                <SelectTrigger id="budgetType" className="mt-1">
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Daily">Daily</SelectItem>
-                  <SelectItem value="Lifetime">Lifetime</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="startDate">Start Date *</Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={data.startDate}
-                onChange={(e) => onChange('startDate', e.target.value)}
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="endDate">End Date</Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={data.endDate}
-                onChange={(e) => onChange('endDate', e.target.value)}
-                className="mt-1"
-              />
-            </div>
-          </div>
-
-          <Separator />
-
-          <div>
-            <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
-              Audience Targeting
-            </h4>
-
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="location">Location *</Label>
-                <Input
-                  id="location"
-                  value={data.location}
-                  onChange={(e) => onChange('location', e.target.value)}
-                  placeholder="e.g., United States, New York"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="ageMin">Age Min *</Label>
-                  <Input
-                    id="ageMin"
-                    type="number"
-                    value={data.ageMin}
-                    onChange={(e) => onChange('ageMin', e.target.value)}
-                    placeholder="18"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="ageMax">Age Max *</Label>
-                  <Input
-                    id="ageMax"
-                    type="number"
-                    value={data.ageMax}
-                    onChange={(e) => onChange('ageMax', e.target.value)}
-                    placeholder="65"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="gender">Gender</Label>
-                  <Select value={data.gender} onValueChange={(v) => onChange('gender', v)}>
-                    <SelectTrigger id="gender" className="mt-1">
-                      <SelectValue placeholder="All" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">All</SelectItem>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="detailedTargeting">Detailed Targeting</Label>
-                <Textarea
-                  id="detailedTargeting"
-                  value={data.detailedTargeting}
-                  onChange={(e) => onChange('detailedTargeting', e.target.value)}
-                  placeholder="Interests, behaviors, demographics..."
-                  className="mt-1"
-                  rows={3}
-                />
-              </div>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div>
-            <Label htmlFor="placementType">Placements</Label>
-            <Select value={data.placementType} onValueChange={(v) => onChange('placementType', v)}>
-              <SelectTrigger id="placementType" className="mt-1">
-                <SelectValue placeholder="Select placement" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Automatic">Automatic Placements (Recommended)</SelectItem>
-                <SelectItem value="Manual">Manual Placements</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function AdFields({ data, onChange }: {
-  data: CampaignData
-  onChange: (field: keyof CampaignData, value: any) => void
-}) {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <ImageIcon className="h-5 w-5 text-blue-600" />
-          Ad Creative
-        </h3>
-
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="adName">Ad Name *</Label>
-            <Input
-              id="adName"
-              value={data.adName}
-              onChange={(e) => onChange('adName', e.target.value)}
-              placeholder="e.g., Summer Sale - Carousel Ad"
-              className="mt-1"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="facebookPage">Facebook Page *</Label>
-              <Input
-                id="facebookPage"
-                value={data.facebookPage}
-                onChange={(e) => onChange('facebookPage', e.target.value)}
-                placeholder="Select your page"
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="instagramAccount">Instagram Account</Label>
-              <Input
-                id="instagramAccount"
-                value={data.instagramAccount}
-                onChange={(e) => onChange('instagramAccount', e.target.value)}
-                placeholder="Link Instagram account"
-                className="mt-1"
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="adFormat">Ad Format *</Label>
-            <Select value={data.adFormat} onValueChange={(v) => onChange('adFormat', v)}>
-              <SelectTrigger id="adFormat" className="mt-1">
-                <SelectValue placeholder="Select format" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Single Image">Single Image</SelectItem>
-                <SelectItem value="Carousel">Carousel</SelectItem>
-                <SelectItem value="Video">Video</SelectItem>
-                <SelectItem value="Collection">Collection</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Separator />
-
-          <div>
-            <h4 className="font-medium text-gray-900 mb-3">Ad Copy</h4>
-
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <Label htmlFor="primaryText">Primary Text *</Label>
-                  <span className="text-xs text-gray-500">{data.primaryText.length}/125 characters</span>
-                </div>
-                <Textarea
-                  id="primaryText"
-                  value={data.primaryText}
-                  onChange={(e) => onChange('primaryText', e.target.value)}
-                  placeholder="Main ad text that appears above your creative"
-                  className="mt-1"
-                  rows={3}
-                  maxLength={125}
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <Label htmlFor="headline">Headline *</Label>
-                  <span className="text-xs text-gray-500">{data.headline.length}/40 characters</span>
-                </div>
-                <Input
-                  id="headline"
-                  value={data.headline}
-                  onChange={(e) => onChange('headline', e.target.value)}
-                  placeholder="Short, attention-grabbing headline"
-                  className="mt-1"
-                  maxLength={40}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Input
-                  id="description"
-                  value={data.description}
-                  onChange={(e) => onChange('description', e.target.value)}
-                  placeholder="Additional description (optional)"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="ctaButton">Call-to-Action Button *</Label>
-                <Select value={data.ctaButton} onValueChange={(v) => onChange('ctaButton', v)}>
-                  <SelectTrigger id="ctaButton" className="mt-1">
-                    <SelectValue placeholder="Select CTA" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Learn More">Learn More</SelectItem>
-                    <SelectItem value="Shop Now">Shop Now</SelectItem>
-                    <SelectItem value="Sign Up">Sign Up</SelectItem>
-                    <SelectItem value="Download">Download</SelectItem>
-                    <SelectItem value="Get Quote">Get Quote</SelectItem>
-                    <SelectItem value="Contact Us">Contact Us</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div>
-            <h4 className="font-medium text-gray-900 mb-3">Destination & Tracking</h4>
-
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="destinationUrl">Destination URL *</Label>
-                <Input
-                  id="destinationUrl"
-                  type="url"
-                  value={data.destinationUrl}
-                  onChange={(e) => onChange('destinationUrl', e.target.value)}
-                  placeholder="https://yourwebsite.com/landing-page"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="utmParameters">UTM Parameters</Label>
-                <Input
-                  id="utmParameters"
-                  value={data.utmParameters}
-                  onChange={(e) => onChange('utmParameters', e.target.value)}
-                  placeholder="utm_source=facebook&utm_medium=cpc&utm_campaign=summer_sale"
-                  className="mt-1"
-                />
-                <p className="text-xs text-gray-500 mt-1">Add tracking parameters to measure campaign performance</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function AIAssistant({
-  campaignData,
-  agentResponse,
-  onAskAssistant,
-  loading
-}: {
-  campaignData: CampaignData
-  agentResponse: AgentResult | null
-  onAskAssistant: (message: string) => void
-  loading: boolean
-}) {
-  const [message, setMessage] = useState('')
-  const [chatHistory, setChatHistory] = useState<Array<{ role: 'user' | 'assistant', content: string }>>([])
-
-  const handleSend = () => {
-    if (!message.trim() || loading) return
-
-    setChatHistory(prev => [...prev, { role: 'user', content: message }])
-    onAskAssistant(message)
-    setMessage('')
-  }
-
-  return (
-    <div className="h-full flex flex-col">
-      <div className="p-4 border-b bg-gradient-to-r from-blue-600 to-purple-600">
-        <h3 className="font-semibold text-white flex items-center gap-2">
-          <Sparkles className="h-5 w-5" />
-          AI Campaign Assistant
-        </h3>
-        <p className="text-xs text-blue-100 mt-1">Get guidance and validation</p>
-      </div>
-
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
-          {/* Readiness Score */}
-          {agentResponse && (
-            <Card className="border-blue-200 bg-blue-50">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center justify-between">
-                  <span>Campaign Readiness</span>
-                  <Badge variant={
-                    agentResponse.readiness_score >= 80 ? 'default' :
-                    agentResponse.readiness_score >= 50 ? 'secondary' : 'destructive'
-                  }>
-                    {agentResponse.readiness_score}/100
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Progress value={agentResponse.readiness_score} className="h-2" />
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Validation Results */}
-          {agentResponse?.validation_results && (
-            <div className="space-y-2">
-              {agentResponse.validation_results.critical_issues.length > 0 && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Critical Issues</AlertTitle>
-                  <AlertDescription>
-                    <ul className="list-disc list-inside space-y-1 mt-2">
-                      {agentResponse.validation_results.critical_issues.map((issue, i) => (
-                        <li key={i} className="text-sm">{issue}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {agentResponse.validation_results.warnings.length > 0 && (
-                <Alert>
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Warnings</AlertTitle>
-                  <AlertDescription>
-                    <ul className="list-disc list-inside space-y-1 mt-2">
-                      {agentResponse.validation_results.warnings.map((warning, i) => (
-                        <li key={i} className="text-sm">{warning}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
-              )}
-            </div>
-          )}
-
-          {/* Checklist */}
-          {agentResponse?.checklist && (
-            <div className="space-y-3">
-              <h4 className="font-medium text-sm text-gray-900">Setup Checklist</h4>
-              {agentResponse.checklist.map((category, catIndex) => (
-                <Card key={catIndex}>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm">{category.category}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {category.items.map((item, itemIndex) => (
-                      <div key={itemIndex} className="flex items-start gap-2">
-                        <Checkbox
-                          checked={item.status === 'complete'}
-                          className="mt-0.5"
-                          disabled
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm">{item.item}</span>
-                            <Badge variant={item.status === 'complete' ? 'default' : 'secondary'} className="text-xs">
-                              {item.status === 'complete' ? 'Complete' : 'Required'}
-                            </Badge>
-                          </div>
-                          {item.recommendation && (
-                            <p className="text-xs text-gray-600 mt-1">{item.recommendation}</p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {/* Optimization Recommendations */}
-          {agentResponse?.optimization_recommendations && agentResponse.optimization_recommendations.length > 0 && (
-            <div className="space-y-3">
-              <h4 className="font-medium text-sm text-gray-900">Optimization Tips</h4>
-              {agentResponse.optimization_recommendations.map((rec, i) => (
-                <Card key={i} className="border-purple-200 bg-purple-50">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm">{rec.area}</CardTitle>
-                      <Badge variant={
-                        rec.priority === 'high' ? 'destructive' :
-                        rec.priority === 'medium' ? 'default' : 'secondary'
-                      } className="text-xs">
-                        {rec.priority}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <p className="text-sm text-gray-700">{rec.recommendation}</p>
-                    <div className="flex items-start gap-2 text-xs text-purple-700">
-                      <TrendingUp className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                      <span>{rec.expected_impact}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {/* Next Steps */}
-          {agentResponse?.next_steps && agentResponse.next_steps.length > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">Next Steps</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="list-decimal list-inside space-y-2">
-                  {agentResponse.next_steps.map((step, i) => (
-                    <li key={i} className="text-sm text-gray-700">{step}</li>
-                  ))}
-                </ol>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Chat History */}
-          {chatHistory.map((msg, i) => (
-            <div key={i} className={cn(
-              "p-3 rounded-lg",
-              msg.role === 'user' ? "bg-blue-100 ml-8" : "bg-gray-100 mr-8"
-            )}>
-              <p className="text-sm">{msg.content}</p>
-            </div>
-          ))}
-
-          {loading && (
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Assistant is analyzing...</span>
-            </div>
-          )}
-        </div>
-      </ScrollArea>
-
-      {/* Chat Input */}
-      <div className="p-4 border-t bg-white">
-        <div className="flex gap-2">
-          <Input
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Ask for guidance..."
-            disabled={loading}
-          />
-          <Button onClick={handleSend} disabled={loading || !message.trim()} size="icon">
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ReviewLaunch({
-  campaignData,
-  agentResponse,
-  onLaunch
-}: {
-  campaignData: CampaignData
-  agentResponse: AgentResult | null
-  onLaunch: () => void
-}) {
-  const readinessScore = agentResponse?.readiness_score || 0
-  const canLaunch = readinessScore >= 80
-  const criticalIssues = agentResponse?.validation_results?.critical_issues || []
-
-  return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900">Review & Launch</h2>
-        <p className="text-gray-500 mt-1">Final check before launching your campaign</p>
-      </div>
-
-      {/* Campaign Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Campaign Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-gray-500">Campaign Name</p>
-              <p className="font-medium">{campaignData.campaignName || 'Not set'}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Objective</p>
-              <p className="font-medium">{campaignData.objective || 'Not set'}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Budget</p>
-              <p className="font-medium">${campaignData.budget || '0'} ({campaignData.budgetType || 'Daily'})</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Schedule</p>
-              <p className="font-medium">
-                {campaignData.startDate ? `${campaignData.startDate} - ${campaignData.endDate || 'Ongoing'}` : 'Not set'}
-              </p>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div>
-            <p className="text-sm text-gray-500 mb-2">Audience</p>
-            <div className="flex flex-wrap gap-2">
-              {campaignData.location && <Badge variant="outline">{campaignData.location}</Badge>}
-              {campaignData.ageMin && <Badge variant="outline">Age {campaignData.ageMin}-{campaignData.ageMax}</Badge>}
-              {campaignData.gender && campaignData.gender !== 'All' && <Badge variant="outline">{campaignData.gender}</Badge>}
-            </div>
-          </div>
-
-          <Separator />
-
-          <div>
-            <p className="text-sm text-gray-500 mb-2">Creative</p>
-            <p className="font-medium">{campaignData.adFormat || 'Not set'}</p>
-            {campaignData.headline && <p className="text-sm text-gray-700 mt-1">{campaignData.headline}</p>}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Validation Status */}
-      <Card className={cn(
-        "border-2",
-        canLaunch ? "border-green-500 bg-green-50" : "border-red-500 bg-red-50"
-      )}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            {canLaunch ? (
-              <>
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <span className="text-green-900">Ready to Launch</span>
-              </>
-            ) : (
-              <>
-                <AlertCircle className="h-5 w-5 text-red-600" />
-                <span className="text-red-900">Not Ready - Issues Found</span>
-              </>
-            )}
+    <Card className="border-l-4 border-l-purple-500">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Zap className="h-4 w-4 text-purple-600" />
+            {recommendation.area}
           </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium">Readiness Score</span>
-            <span className="text-2xl font-bold">{readinessScore}/100</span>
-          </div>
-          <Progress value={readinessScore} className="h-3 mb-4" />
+          <Badge variant={
+            recommendation.priority === 'high' ? 'destructive' :
+            recommendation.priority === 'medium' ? 'default' : 'secondary'
+          } className="text-xs">
+            {recommendation.priority} priority
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <p className="text-sm text-gray-700">{recommendation.recommendation}</p>
+        <div className="flex items-start gap-2 p-2 bg-purple-50 rounded">
+          <TrendingUp className="h-3 w-3 text-purple-700 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-purple-700 font-medium">{recommendation.expected_impact}</p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
-          {criticalIssues.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-red-900">Critical Issues to Resolve:</p>
-              <ul className="list-disc list-inside space-y-1">
+function ReadinessPanel({ score, criticalIssues, warnings }: {
+  score: number
+  criticalIssues: string[]
+  warnings: string[]
+}) {
+  return (
+    <Card className={cn(
+      "border-2",
+      score >= 80 ? "border-green-500 bg-green-50" :
+      score >= 50 ? "border-amber-500 bg-amber-50" : "border-red-500 bg-red-50"
+    )}>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg">Campaign Readiness</CardTitle>
+          <div className="text-right">
+            <div className={cn(
+              "text-3xl font-bold",
+              score >= 80 ? "text-green-600" :
+              score >= 50 ? "text-amber-600" : "text-red-600"
+            )}>
+              {score}
+            </div>
+            <div className="text-xs text-gray-600">out of 100</div>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Progress value={score} className="h-3" />
+
+        <div className="text-sm font-medium">
+          {score >= 80 && (
+            <div className="flex items-center gap-2 text-green-700">
+              <CheckCircle className="h-4 w-4" />
+              <span>Ready to launch!</span>
+            </div>
+          )}
+          {score >= 50 && score < 80 && (
+            <div className="flex items-center gap-2 text-amber-700">
+              <AlertTriangle className="h-4 w-4" />
+              <span>Almost ready - complete required items</span>
+            </div>
+          )}
+          {score < 50 && (
+            <div className="flex items-center gap-2 text-red-700">
+              <AlertCircle className="h-4 w-4" />
+              <span>Complete setup to launch campaign</span>
+            </div>
+          )}
+        </div>
+
+        {criticalIssues.length > 0 && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Critical Issues ({criticalIssues.length})</AlertTitle>
+            <AlertDescription>
+              <ul className="list-disc list-inside space-y-1 mt-2 text-sm">
                 {criticalIssues.map((issue, i) => (
-                  <li key={i} className="text-sm text-red-800">{issue}</li>
+                  <li key={i}>{issue}</li>
                 ))}
               </ul>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            </AlertDescription>
+          </Alert>
+        )}
 
-      {/* Launch Button */}
-      <div className="flex items-center justify-between p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
-        <div>
-          <h3 className="font-semibold text-gray-900">Ready to go live?</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            {canLaunch
-              ? "All checks passed. Your campaign is ready to launch!"
-              : `Complete ${criticalIssues.length} critical item(s) to enable launch`
-            }
-          </p>
-        </div>
-        <Button
-          onClick={onLaunch}
-          disabled={!canLaunch}
-          size="lg"
-          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-        >
-          <Play className="h-5 w-5 mr-2" />
-          Launch Campaign
-        </Button>
-      </div>
-    </div>
+        {warnings.length > 0 && (
+          <Alert>
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Warnings ({warnings.length})</AlertTitle>
+            <AlertDescription>
+              <ul className="list-disc list-inside space-y-1 mt-2 text-sm">
+                {warnings.map((warning, i) => (
+                  <li key={i}>{warning}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -1091,56 +450,14 @@ function ReviewLaunch({
 // =============================================================================
 
 export default function Home() {
-  const [view, setView] = useState<'dashboard' | 'builder' | 'review'>('dashboard')
-  const [currentStage, setCurrentStage] = useState<'campaign' | 'adset' | 'ad'>('campaign')
-  const [agentResponse, setAgentResponse] = useState<AgentResult | null>(null)
+  const [step, setStep] = useState<'objective' | 'audience' | 'creative' | 'budget' | 'review'>('objective')
   const [loading, setLoading] = useState(false)
-  const [showAssistant, setShowAssistant] = useState(true)
-
-  // Sample campaigns for dashboard
-  const [campaigns] = useState<Campaign[]>([
-    {
-      id: '1',
-      name: 'Summer Sale 2026',
-      objective: 'Traffic',
-      status: 'draft',
-      completionPercentage: 65,
-      lastModified: '2 hours ago',
-      budget: 500,
-      readinessScore: 40
-    },
-    {
-      id: '2',
-      name: 'Brand Awareness Q1',
-      objective: 'Awareness',
-      status: 'active',
-      completionPercentage: 100,
-      lastModified: '1 day ago',
-      budget: 1000,
-      readinessScore: 95
-    },
-    {
-      id: '3',
-      name: 'Lead Generation Campaign',
-      objective: 'Leads',
-      status: 'active',
-      completionPercentage: 100,
-      lastModified: '3 days ago',
-      budget: 750,
-      readinessScore: 88
-    }
-  ])
+  const [agentResponse, setAgentResponse] = useState<AgentResult | null>(null)
+  const [autoValidating, setAutoValidating] = useState(false)
 
   const [campaignData, setCampaignData] = useState<CampaignData>({
     campaignName: '',
-    buyingType: 'Auction',
     objective: '',
-    specialAdCategories: [],
-    campaignBudgetOptimization: false,
-    abTestEnabled: false,
-    adSetName: '',
-    conversionLocation: '',
-    performanceGoal: '',
     budget: '',
     budgetType: 'Daily',
     startDate: '',
@@ -1149,75 +466,50 @@ export default function Home() {
     ageMin: '18',
     ageMax: '65',
     gender: 'All',
-    detailedTargeting: '',
-    placementType: 'Automatic',
-    adName: '',
-    facebookPage: '',
-    instagramAccount: '',
-    adFormat: '',
+    interests: '',
     primaryText: '',
     headline: '',
     description: '',
     ctaButton: '',
-    destinationUrl: '',
-    utmParameters: ''
+    destinationUrl: ''
   })
 
-  const handleFieldChange = (field: keyof CampaignData, value: any) => {
+  const handleFieldChange = (field: keyof CampaignData, value: string) => {
     setCampaignData(prev => ({ ...prev, [field]: value }))
   }
 
-  const handleAskAssistant = async (message: string) => {
-    setLoading(true)
+  // Auto-validate when key fields change
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (campaignData.campaignName && campaignData.objective) {
+        validateCampaign()
+      }
+    }, 2000)
 
-    // Build context from campaign data
-    const context = `
-I'm building a Meta campaign with the following details:
-Campaign Name: ${campaignData.campaignName || 'Not set'}
-Objective: ${campaignData.objective || 'Not set'}
-Budget: ${campaignData.budget ? `$${campaignData.budget}` : 'Not set'}
-Ad Set: ${campaignData.adSetName || 'Not configured yet'}
+    return () => clearTimeout(timer)
+  }, [
+    campaignData.campaignName,
+    campaignData.objective,
+    campaignData.budget,
+    campaignData.location,
+    campaignData.headline,
+    campaignData.primaryText
+  ])
 
-User question: ${message}
-    `.trim()
-
-    const result = await callAIAgent(context, AGENT_ID)
-
-    if (result.success && result.response.status === 'success') {
-      setAgentResponse(result.response.result as AgentResult)
-    }
-
-    setLoading(false)
-  }
-
-  const handleValidateCampaign = async () => {
-    setLoading(true)
+  const validateCampaign = async () => {
+    setAutoValidating(true)
 
     const validationMessage = `
-Please validate my Meta campaign setup:
-
-Campaign Level:
-- Name: ${campaignData.campaignName}
-- Objective: ${campaignData.objective}
-- Budget: $${campaignData.budget}
-- Budget Type: ${campaignData.budgetType}
-
-Ad Set Level:
-- Name: ${campaignData.adSetName}
-- Schedule: ${campaignData.startDate} to ${campaignData.endDate}
-- Location: ${campaignData.location}
-- Age: ${campaignData.ageMin}-${campaignData.ageMax}
-- Placement: ${campaignData.placementType}
-
-Ad Level:
-- Name: ${campaignData.adName}
-- Format: ${campaignData.adFormat}
-- Headline: ${campaignData.headline}
-- Primary Text: ${campaignData.primaryText}
-- CTA: ${campaignData.ctaButton}
-- Destination: ${campaignData.destinationUrl}
-
-Please provide validation results, checklist status, and recommendations.
+I'm starting a new campaign with objective ${campaignData.objective}. What do I need to set up? Here's my current setup:
+Campaign Name: ${campaignData.campaignName || 'Not set'}
+Budget: ${campaignData.budget ? `$${campaignData.budget}` : 'Not set'}
+Objective: ${campaignData.objective || 'Not set'}
+Location: ${campaignData.location || 'Not set'}
+Age Range: ${campaignData.ageMin}-${campaignData.ageMax}
+Headline: ${campaignData.headline || 'Not set'}
+Primary Text: ${campaignData.primaryText || 'Not set'}
+CTA: ${campaignData.ctaButton || 'Not set'}
+Destination URL: ${campaignData.destinationUrl || 'Not set'}
     `.trim()
 
     const result = await callAIAgent(validationMessage, AGENT_ID)
@@ -1226,250 +518,567 @@ Please provide validation results, checklist status, and recommendations.
       setAgentResponse(result.response.result as AgentResult)
     }
 
+    setAutoValidating(false)
+  }
+
+  const handleGetAIReview = async () => {
+    setLoading(true)
+    await validateCampaign()
     setLoading(false)
   }
 
-  const handleCreateCampaign = () => {
-    setView('builder')
-    setCampaignData({
-      campaignName: '',
-      buyingType: 'Auction',
-      objective: '',
-      specialAdCategories: [],
-      campaignBudgetOptimization: false,
-      abTestEnabled: false,
-      adSetName: '',
-      conversionLocation: '',
-      performanceGoal: '',
-      budget: '',
-      budgetType: 'Daily',
-      startDate: '',
-      endDate: '',
-      location: '',
-      ageMin: '18',
-      ageMax: '65',
-      gender: 'All',
-      detailedTargeting: '',
-      placementType: 'Automatic',
-      adName: '',
-      facebookPage: '',
-      instagramAccount: '',
-      adFormat: '',
-      primaryText: '',
-      headline: '',
-      description: '',
-      ctaButton: '',
-      destinationUrl: '',
-      utmParameters: ''
-    })
-    setAgentResponse(null)
-  }
+  const readinessScore = agentResponse?.readiness_score || 0
+  const criticalIssues = agentResponse?.validation_results?.critical_issues || []
+  const warnings = agentResponse?.validation_results?.warnings || []
+  const recommendations = agentResponse?.optimization_recommendations || []
 
-  const handleEditCampaign = (id: string) => {
-    const campaign = campaigns.find(c => c.id === id)
-    if (campaign) {
-      setCampaignData({
-        campaignName: campaign.name,
-        buyingType: 'Auction',
-        objective: campaign.objective,
-        specialAdCategories: [],
-        campaignBudgetOptimization: false,
-        abTestEnabled: false,
-        adSetName: '',
-        conversionLocation: '',
-        performanceGoal: '',
-        budget: campaign.budget.toString(),
-        budgetType: 'Daily',
-        startDate: '',
-        endDate: '',
-        location: '',
-        ageMin: '18',
-        ageMax: '65',
-        gender: 'All',
-        detailedTargeting: '',
-        placementType: 'Automatic',
-        adName: '',
-        facebookPage: '',
-        instagramAccount: '',
-        adFormat: '',
-        primaryText: '',
-        headline: '',
-        description: '',
-        ctaButton: '',
-        destinationUrl: '',
-        utmParameters: ''
-      })
-      setView('builder')
+  // Calculate field validation status
+  const getFieldStatus = (fieldName: string): 'good' | 'warning' | 'error' | undefined => {
+    if (!agentResponse) return undefined
+
+    const categoryMap: Record<string, string[]> = {
+      'Campaign Setup': ['campaignName', 'objective', 'budget'],
+      'Audience': ['location', 'ageMin', 'ageMax'],
+      'Creative': ['headline', 'primaryText', 'ctaButton'],
+      'Budget': ['budget', 'startDate']
     }
-  }
 
-  const handleLaunch = () => {
-    alert('Campaign launched successfully! (This is a demo)')
-    setView('dashboard')
-  }
+    for (const category of agentResponse.checklist || []) {
+      const fieldsInCategory = categoryMap[category.category] || []
+      if (fieldsInCategory.includes(fieldName)) {
+        const item = category.items.find(i => i.item.toLowerCase().includes(fieldName.toLowerCase()))
+        if (item) {
+          return item.status === 'complete' ? 'good' : 'error'
+        }
+      }
+    }
 
-  if (view === 'dashboard') {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <DashboardView
-          onCreateCampaign={handleCreateCampaign}
-          campaigns={campaigns}
-          onEditCampaign={handleEditCampaign}
-        />
-      </div>
-    )
-  }
-
-  if (view === 'review') {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        {/* Header */}
-        <div className="bg-white border-b px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" onClick={() => setView('builder')}>
-                <ChevronRight className="h-4 w-4 rotate-180 mr-2" />
-                Back to Editor
-              </Button>
-              <Separator orientation="vertical" className="h-6" />
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">{campaignData.campaignName || 'Untitled Campaign'}</h1>
-                <p className="text-sm text-gray-500">Review and launch</p>
-              </div>
-            </div>
-            <Button variant="outline" onClick={() => setView('dashboard')}>
-              <Save className="h-4 w-4 mr-2" />
-              Save Draft
-            </Button>
-          </div>
-        </div>
-
-        <ReviewLaunch
-          campaignData={campaignData}
-          agentResponse={agentResponse}
-          onLaunch={handleLaunch}
-        />
-      </div>
-    )
+    return undefined
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
       {/* Header */}
-      <div className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => setView('dashboard')}>
-            <ChevronRight className="h-4 w-4 rotate-180 mr-2" />
-            Back to Dashboard
-          </Button>
-          <Separator orientation="vertical" className="h-6" />
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">{campaignData.campaignName || 'New Campaign'}</h1>
-            <div className="flex items-center gap-2 mt-1">
-              <Badge variant="secondary">{currentStage} Level</Badge>
-              {agentResponse && (
-                <Badge variant={
-                  agentResponse.validation_results.overall_status === 'ready' ? 'default' :
-                  agentResponse.validation_results.overall_status === 'needs_improvement' ? 'secondary' : 'destructive'
-                }>
-                  {agentResponse.validation_results.overall_status}
-                </Badge>
-              )}
+      <div className="bg-white border-b shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">AI-Powered Campaign Builder</h1>
+              <p className="text-sm text-gray-600 mt-1">
+                Get intelligent guidance as you build your Meta campaign
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={handleGetAIReview}
+                disabled={loading || autoValidating}
+                variant="outline"
+                className="border-purple-300 text-purple-700 hover:bg-purple-50"
+              >
+                {loading || autoValidating ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Brain className="h-4 w-4 mr-2" />
+                )}
+                Get AI Review
+              </Button>
+              <div className={cn(
+                "px-4 py-2 rounded-lg font-semibold text-lg",
+                readinessScore >= 80 ? "bg-green-100 text-green-700" :
+                readinessScore >= 50 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+              )}>
+                {readinessScore}/100
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={handleValidateCampaign} disabled={loading}>
-            {loading ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4 mr-2" />
-            )}
-            Validate
-          </Button>
-          <Button variant="outline" onClick={() => setShowAssistant(!showAssistant)}>
-            <Sparkles className="h-4 w-4 mr-2" />
-            {showAssistant ? 'Hide' : 'Show'} Assistant
-          </Button>
-          <Button variant="outline">
-            <Save className="h-4 w-4 mr-2" />
-            Save Draft
-          </Button>
-          <Button onClick={() => setView('review')} className="bg-blue-600 hover:bg-blue-700">
-            <Eye className="h-4 w-4 mr-2" />
-            Review & Launch
-          </Button>
+          {/* Progress Steps */}
+          <div className="mt-6 flex items-center gap-2">
+            {[
+              { id: 'objective', label: 'Objective' },
+              { id: 'audience', label: 'Audience' },
+              { id: 'creative', label: 'Creative' },
+              { id: 'budget', label: 'Budget' },
+              { id: 'review', label: 'Review' }
+            ].map((s, idx) => (
+              <div key={s.id} className="flex items-center flex-1">
+                <button
+                  onClick={() => setStep(s.id as any)}
+                  className={cn(
+                    "flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    step === s.id
+                      ? "bg-blue-600 text-white shadow-md"
+                      : "bg-white text-gray-600 hover:bg-gray-50 border"
+                  )}
+                >
+                  {s.label}
+                </button>
+                {idx < 4 && <ChevronRight className="h-4 w-4 text-gray-400 mx-1" />}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Main Content - Three Column Layout */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Stage Navigation */}
-        <div className="w-64 bg-white border-r p-4 overflow-y-auto">
-          <StageIndicator
-            currentStage={currentStage}
-            readinessScore={agentResponse?.readiness_score || 0}
-          />
-        </div>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Main Form */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Objective Step */}
+            {step === 'objective' && (
+              <Card>
+                <CardContent className="pt-6">
+                  <ObjectiveSelector
+                    value={campaignData.objective}
+                    onChange={(v) => handleFieldChange('objective', v)}
+                    onSelect={() => setTimeout(() => setStep('audience'), 300)}
+                  />
 
-        {/* Center - Field Workspace */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-6">
-            <Tabs value={currentStage} onValueChange={(v) => setCurrentStage(v as any)}>
-              <TabsList className="grid w-full grid-cols-3 mb-6">
-                <TabsTrigger value="campaign" className="flex items-center gap-2">
-                  <Target className="h-4 w-4" />
-                  Campaign
-                </TabsTrigger>
-                <TabsTrigger value="adset" className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Ad Set
-                </TabsTrigger>
-                <TabsTrigger value="ad" className="flex items-center gap-2">
-                  <ImageIcon className="h-4 w-4" />
-                  Ad Creative
-                </TabsTrigger>
-              </TabsList>
+                  <Separator className="my-6" />
 
-              <TabsContent value="campaign">
+                  <FieldWithAI
+                    label="Campaign Name"
+                    value={campaignData.campaignName}
+                    onChange={(v) => handleFieldChange('campaignName', v)}
+                    placeholder="e.g., Summer Sale 2026"
+                    hint="Use a descriptive name that reflects your campaign goal"
+                    validationStatus={getFieldStatus('campaignName')}
+                    required
+                  />
+
+                  <div className="mt-6 flex justify-end">
+                    <Button onClick={() => setStep('audience')} disabled={!campaignData.objective}>
+                      Continue to Audience
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Audience Step */}
+            {step === 'audience' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-blue-600" />
+                    Target Audience
+                  </CardTitle>
+                  <CardDescription>Define who will see your ads</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FieldWithAI
+                    label="Location"
+                    value={campaignData.location}
+                    onChange={(v) => handleFieldChange('location', v)}
+                    placeholder="e.g., United States, New York, San Francisco"
+                    hint="Target specific countries, regions, or cities"
+                    validationStatus={getFieldStatus('location')}
+                    required
+                  />
+
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <Label className="text-sm font-medium">Age Min *</Label>
+                      <Input
+                        type="number"
+                        value={campaignData.ageMin}
+                        onChange={(e) => handleFieldChange('ageMin', e.target.value)}
+                        placeholder="18"
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Age Max *</Label>
+                      <Input
+                        type="number"
+                        value={campaignData.ageMax}
+                        onChange={(e) => handleFieldChange('ageMax', e.target.value)}
+                        placeholder="65"
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Gender</Label>
+                      <Select value={campaignData.gender} onValueChange={(v) => handleFieldChange('gender', v)}>
+                        <SelectTrigger className="mt-2">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="All">All</SelectItem>
+                          <SelectItem value="Male">Male</SelectItem>
+                          <SelectItem value="Female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <FieldWithAI
+                    label="Interests & Behaviors"
+                    value={campaignData.interests}
+                    onChange={(v) => handleFieldChange('interests', v)}
+                    placeholder="e.g., Fitness, Technology, Online shopping"
+                    type="textarea"
+                    hint="Target people based on their interests and online behaviors"
+                    rows={2}
+                  />
+
+                  {campaignData.location && (
+                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <MapPin className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-blue-900">Estimated Reach</p>
+                          <p className="text-xs text-blue-700 mt-1">
+                            Target audience size: Calculating based on your criteria...
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={() => setStep('objective')}>
+                      Back
+                    </Button>
+                    <Button onClick={() => setStep('creative')} disabled={!campaignData.location}>
+                      Continue to Creative
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Creative Step */}
+            {step === 'creative' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-blue-600" />
+                    Ad Creative
+                  </CardTitle>
+                  <CardDescription>Create compelling ad copy that converts</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FieldWithAI
+                    label="Headline"
+                    value={campaignData.headline}
+                    onChange={(v) => handleFieldChange('headline', v)}
+                    placeholder="e.g., Save 40% on Summer Collection"
+                    maxLength={40}
+                    hint="Keep it short and attention-grabbing"
+                    aiSuggestion={campaignData.objective === 'Sales' ? "Limited Time: 40% Off Everything - Shop Now!" : "Discover Amazing Deals This Summer"}
+                    validationStatus={getFieldStatus('headline')}
+                    required
+                  />
+
+                  <FieldWithAI
+                    label="Primary Text"
+                    value={campaignData.primaryText}
+                    onChange={(v) => handleFieldChange('primaryText', v)}
+                    placeholder="e.g., Don't miss out on our biggest sale of the year! Get up to 40% off on all items..."
+                    type="textarea"
+                    maxLength={125}
+                    hint="First 50 characters are most visible - make them count"
+                    aiSuggestion="Don't miss our biggest sale yet! Get 40% off everything + free shipping on orders over $50. Limited time only - shop now before it's gone!"
+                    validationStatus={getFieldStatus('primaryText')}
+                    required
+                    rows={4}
+                  />
+
+                  <FieldWithAI
+                    label="Description"
+                    value={campaignData.description}
+                    onChange={(v) => handleFieldChange('description', v)}
+                    placeholder="Additional details about your offer (optional)"
+                    hint="Appears in some placements - use for extra details"
+                  />
+
+                  <div>
+                    <Label className="text-sm font-medium">Call-to-Action Button *</Label>
+                    <Select value={campaignData.ctaButton} onValueChange={(v) => handleFieldChange('ctaButton', v)}>
+                      <SelectTrigger className="mt-2">
+                        <SelectValue placeholder="Select CTA" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CTA_BUTTONS.map(cta => (
+                          <SelectItem key={cta.value} value={cta.value}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{cta.label}</span>
+                              <span className="text-xs text-gray-500 ml-4">Best for: {cta.bestFor}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {campaignData.ctaButton && (
+                      <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
+                        <CheckCircle className="h-3 w-3 text-green-600" />
+                        Good choice for {campaignData.objective} campaigns
+                      </p>
+                    )}
+                  </div>
+
+                  <FieldWithAI
+                    label="Destination URL"
+                    value={campaignData.destinationUrl}
+                    onChange={(v) => handleFieldChange('destinationUrl', v)}
+                    placeholder="https://yourwebsite.com/landing-page"
+                    hint="Where people go when they click your ad"
+                    validationStatus={campaignData.destinationUrl.startsWith('http') ? 'good' : undefined}
+                    required
+                  />
+
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={() => setStep('audience')}>
+                      Back
+                    </Button>
+                    <Button onClick={() => setStep('budget')} disabled={!campaignData.headline || !campaignData.primaryText}>
+                      Continue to Budget
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Budget Step */}
+            {step === 'budget' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-blue-600" />
+                    Budget & Schedule
+                  </CardTitle>
+                  <CardDescription>Set your budget and campaign dates</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm font-medium">Budget Amount *</Label>
+                      <div className="relative mt-2">
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                          type="number"
+                          value={campaignData.budget}
+                          onChange={(e) => handleFieldChange('budget', e.target.value)}
+                          placeholder="500"
+                          className="pl-9"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium">Budget Type *</Label>
+                      <Select value={campaignData.budgetType} onValueChange={(v) => handleFieldChange('budgetType', v)}>
+                        <SelectTrigger className="mt-2">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Daily">Daily Budget</SelectItem>
+                          <SelectItem value="Lifetime">Lifetime Budget</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {campaignData.budget && (
+                    <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <Lightbulb className="h-5 w-5 text-purple-600 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-purple-900">Budget Recommendation</p>
+                          <p className="text-xs text-purple-700 mt-1">
+                            For {campaignData.objective} campaigns, a minimum daily budget of $5-10 is recommended for optimal delivery.
+                            {parseInt(campaignData.budget) < 5 && " Your current budget may limit ad delivery."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <Separator />
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        Start Date *
+                      </Label>
+                      <Input
+                        type="date"
+                        value={campaignData.startDate}
+                        onChange={(e) => handleFieldChange('startDate', e.target.value)}
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        End Date
+                      </Label>
+                      <Input
+                        type="date"
+                        value={campaignData.endDate}
+                        onChange={(e) => handleFieldChange('endDate', e.target.value)}
+                        className="mt-2"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Leave blank for ongoing campaign</p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={() => setStep('creative')}>
+                      Back
+                    </Button>
+                    <Button onClick={() => setStep('review')} disabled={!campaignData.budget || !campaignData.startDate}>
+                      Review Campaign
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Review Step */}
+            {step === 'review' && (
+              <div className="space-y-6">
                 <Card>
-                  <CardContent className="pt-6">
-                    <CampaignFields data={campaignData} onChange={handleFieldChange} />
+                  <CardHeader>
+                    <CardTitle>Campaign Summary</CardTitle>
+                    <CardDescription>Review your campaign before launching</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-gray-500">Campaign Name</p>
+                        <p className="font-medium">{campaignData.campaignName || 'Not set'}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-500">Objective</p>
+                        <Badge>{campaignData.objective}</Badge>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-500">Budget</p>
+                        <p className="font-medium">${campaignData.budget} ({campaignData.budgetType})</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-500">Schedule</p>
+                        <p className="font-medium">
+                          {campaignData.startDate} - {campaignData.endDate || 'Ongoing'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div>
+                      <p className="text-sm text-gray-500 mb-2">Audience</p>
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="outline">{campaignData.location}</Badge>
+                        <Badge variant="outline">Age {campaignData.ageMin}-{campaignData.ageMax}</Badge>
+                        {campaignData.gender !== 'All' && <Badge variant="outline">{campaignData.gender}</Badge>}
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div>
+                      <p className="text-sm text-gray-500 mb-2">Ad Creative</p>
+                      <div className="space-y-2">
+                        <div className="p-3 bg-gray-50 rounded">
+                          <p className="text-xs text-gray-600">Headline</p>
+                          <p className="font-medium">{campaignData.headline}</p>
+                        </div>
+                        <div className="p-3 bg-gray-50 rounded">
+                          <p className="text-xs text-gray-600">Primary Text</p>
+                          <p className="text-sm">{campaignData.primaryText}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">{campaignData.ctaButton}</Badge>
+                          <span className="text-sm text-gray-600">→</span>
+                          <a href={campaignData.destinationUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">
+                            {campaignData.destinationUrl}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
-              </TabsContent>
 
-              <TabsContent value="adset">
-                <Card>
-                  <CardContent className="pt-6">
-                    <AdSetFields data={campaignData} onChange={handleFieldChange} />
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                <div className="flex items-center justify-between p-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg text-white">
+                  <div>
+                    <h3 className="font-semibold text-lg">Ready to Launch?</h3>
+                    <p className="text-sm text-blue-100 mt-1">
+                      {readinessScore >= 80
+                        ? "All checks passed! Your campaign is ready to go live."
+                        : `Complete ${criticalIssues.length} critical item(s) to enable launch`
+                      }
+                    </p>
+                  </div>
+                  <Button
+                    size="lg"
+                    disabled={readinessScore < 80}
+                    className="bg-white text-blue-600 hover:bg-blue-50"
+                  >
+                    <Send className="h-5 w-5 mr-2" />
+                    Launch Campaign
+                  </Button>
+                </div>
 
-              <TabsContent value="ad">
-                <Card>
-                  <CardContent className="pt-6">
-                    <AdFields data={campaignData} onChange={handleFieldChange} />
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                <Button variant="outline" onClick={() => setStep('budget')} className="w-full">
+                  Back to Budget
+                </Button>
+              </div>
+            )}
           </div>
-        </div>
 
-        {/* Right Panel - AI Assistant */}
-        {showAssistant && (
-          <div className="w-96 bg-white border-l flex flex-col">
-            <AIAssistant
-              campaignData={campaignData}
-              agentResponse={agentResponse}
-              onAskAssistant={handleAskAssistant}
-              loading={loading}
+          {/* Right Column - AI Assistance & Readiness */}
+          <div className="space-y-6">
+            <ReadinessPanel
+              score={readinessScore}
+              criticalIssues={criticalIssues}
+              warnings={warnings}
             />
+
+            {recommendations.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">AI Recommendations</h3>
+                {recommendations.map((rec, i) => (
+                  <OptimizationCard key={i} recommendation={rec} />
+                ))}
+              </div>
+            )}
+
+            {agentResponse?.next_steps && agentResponse.next_steps.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Next Steps</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ol className="list-decimal list-inside space-y-2">
+                    {agentResponse.next_steps.map((step, i) => (
+                      <li key={i} className="text-sm text-gray-700">{step}</li>
+                    ))}
+                  </ol>
+                </CardContent>
+              </Card>
+            )}
+
+            {autoValidating && (
+              <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Loader2 className="h-5 w-5 text-purple-600 animate-spin flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-purple-900">AI Analyzing...</p>
+                    <p className="text-xs text-purple-700 mt-0.5">Validating your campaign setup</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   )
