@@ -1,0 +1,64 @@
+{
+  "workflow_type": "single_agent",
+  "workflow_name": "Meta Campaign Assistant",
+  "description": "Single-agent workflow for guiding users through Meta campaign setup with validation and optimization",
+  "nodes": [
+    {
+      "id": "user_input",
+      "type": "Input",
+      "label": "Campaign Builder Input",
+      "nodeCategory": "input",
+      "position": {
+        "x": 100,
+        "y": 200
+      }
+    },
+    {
+      "id": "meta_campaign_assistant",
+      "type": "Agent",
+      "label": "Meta Campaign Assistant",
+      "nodeCategory": "agent",
+      "agent_id": "697054351d92f5e2dd228430",
+      "agent_name": "Meta Campaign Assistant",
+      "position": {
+        "x": 400,
+        "y": 200
+      }
+    },
+    {
+      "id": "assistant_response",
+      "type": "Output",
+      "label": "Guidance & Validation",
+      "nodeCategory": "end",
+      "position": {
+        "x": 700,
+        "y": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_1",
+      "source": "user_input",
+      "target": "meta_campaign_assistant",
+      "type": "default"
+    },
+    {
+      "id": "edge_2",
+      "source": "meta_campaign_assistant",
+      "target": "assistant_response",
+      "type": "default"
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "697054351d92f5e2dd228430",
+      "agent_name": "Meta Campaign Assistant",
+      "agent_type": "Single",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.4,
+      "top_p": 1
+    }
+  ]
+}

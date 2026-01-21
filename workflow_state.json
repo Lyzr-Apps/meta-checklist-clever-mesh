@@ -1,0 +1,55 @@
+{
+  "workflow_type": "single_agent",
+  "status": "complete",
+  "agents": [
+    {
+      "agent_id": "697054351d92f5e2dd228430",
+      "agent_name": "Meta Campaign Assistant",
+      "agent_type": "Single",
+      "description": "Guides users through complete Meta campaign setup with dynamic checklists, validates campaign fields against best practices, provides optimization recommendations, and ensures all required elements are configured before launch",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.4,
+      "top_p": 1,
+      "trigger": "Ask Assistant on Campaign Builder, Auto-triggered on field completion",
+      "tools": [],
+      "knowledge_base": null,
+      "response_schema_file": "response_schemas/meta_campaign_assistant_response.json"
+    }
+  ],
+  "workflow": {
+    "nodes": [
+      {
+        "id": "user_input",
+        "type": "Input",
+        "label": "Campaign Builder Input",
+        "nodeCategory": "input"
+      },
+      {
+        "id": "meta_campaign_assistant",
+        "type": "Agent",
+        "label": "Meta Campaign Assistant",
+        "nodeCategory": "agent",
+        "agent_id": "697054351d92f5e2dd228430"
+      },
+      {
+        "id": "assistant_response",
+        "type": "Output",
+        "label": "Guidance & Validation",
+        "nodeCategory": "end"
+      }
+    ],
+    "edges": [
+      {
+        "source": "user_input",
+        "target": "meta_campaign_assistant"
+      },
+      {
+        "source": "meta_campaign_assistant",
+        "target": "assistant_response"
+      }
+    ]
+  },
+  "created_at": "2026-01-21T00:00:00Z",
+  "updated_at": "2026-01-21T00:00:00Z"
+}

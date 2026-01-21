@@ -1,0 +1,347 @@
+{
+  "agent_name": "Meta Campaign Assistant",
+  "agent_id": "697054351d92f5e2dd228430",
+  "agent_purpose": "assistant",
+  "description": "Returns campaign validation results with dynamic checklists, optimization recommendations, and readiness assessment for Meta campaign setup",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "checklist": [
+        {
+          "category": "string",
+          "items": [
+            {
+              "item": "string",
+              "status": "string",
+              "recommendation": "string"
+            }
+          ]
+        }
+      ],
+      "validation_results": {
+        "overall_status": "string",
+        "critical_issues": [
+          "string"
+        ],
+        "warnings": [
+          "string"
+        ],
+        "suggestions": [
+          "string"
+        ]
+      },
+      "optimization_recommendations": [
+        {
+          "area": "string",
+          "priority": "string",
+          "recommendation": "string",
+          "expected_impact": "string"
+        }
+      ],
+      "next_steps": [
+        "string"
+      ],
+      "readiness_score": "number"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "checklist": [
+        {
+          "category": "Campaign Setup",
+          "items": [
+            {
+              "item": "Campaign name defined",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign objective set to Traffic",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign budget set (min $5/day or equivalent over total schedule)",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign schedule (start/end dates)",
+              "status": "incomplete",
+              "recommendation": "Specify campaign start and end dates to ensure spending aligns with your goals and optimal learning phase."
+            }
+          ]
+        },
+        {
+          "category": "Audience",
+          "items": [
+            {
+              "item": "Audience targeting (demographics, location, interests, behaviors)",
+              "status": "incomplete",
+              "recommendation": "Define your target audience parameters to reach the right users."
+            },
+            {
+              "item": "Audience size optimization (1,000-50,000 for traffic objective)",
+              "status": "incomplete",
+              "recommendation": "Aim for an initial audience size within this range for most effective delivery."
+            }
+          ]
+        },
+        {
+          "category": "Creative",
+          "items": [
+            {
+              "item": "Ad creative (image or video)",
+              "status": "incomplete",
+              "recommendation": "Upload creative assets that meet Meta quality and format standards."
+            },
+            {
+              "item": "Ad copy (headline, primary text, description, CTA)",
+              "status": "incomplete",
+              "recommendation": "Write engaging ad copy; keep headlines under 40 characters and primary text under 125 characters."
+            }
+          ]
+        },
+        {
+          "category": "Budget",
+          "items": [
+            {
+              "item": "Budget allocation to ad set",
+              "status": "incomplete",
+              "recommendation": "Assign budget and pacing at the ad set level after it is created."
+            }
+          ]
+        },
+        {
+          "category": "Tracking",
+          "items": [
+            {
+              "item": "Link tracking and UTM parameters",
+              "status": "incomplete",
+              "recommendation": "Add UTM parameters to your URLs to measure campaign performance accurately."
+            }
+          ]
+        },
+        {
+          "category": "Compliance",
+          "items": [
+            {
+              "item": "Meta policy adherence",
+              "status": "incomplete",
+              "recommendation": "Ensure your ad content follows Meta\u2019s Ad Policies (no restricted content, legal requirements met)."
+            }
+          ]
+        }
+      ],
+      "validation_results": {
+        "overall_status": "needs_improvement",
+        "critical_issues": [
+          "Ad set not configured: Audience, placements, schedule, and creative are missing"
+        ],
+        "warnings": [
+          "Campaign schedule not set \u2013 risk of budget overspending or under-delivery"
+        ],
+        "suggestions": [
+          "Define your audience to ensure ads are delivered to the right users",
+          "Upload and finalize creative to maximize engagement and ad quality",
+          "Add UTM parameters to landing page URL to support analytics",
+          "Set campaign schedule for optimal budget pacing"
+        ]
+      },
+      "optimization_recommendations": [
+        {
+          "area": "Targeting",
+          "priority": "high",
+          "recommendation": "Define demographic, interests, and behaviors relevant to your offer for more qualified traffic.",
+          "expected_impact": "Higher relevance score and improved CTR"
+        },
+        {
+          "area": "Budget",
+          "priority": "medium",
+          "recommendation": "Set a daily budget of at least $5 per ad set for consistent delivery.",
+          "expected_impact": "Help maintain campaign learning phase and improve results"
+        },
+        {
+          "area": "Creative",
+          "priority": "high",
+          "recommendation": "Prepare multiple creative variations for A/B testing to identify top performers.",
+          "expected_impact": "Boosts engagement rate and reduces cost per click"
+        },
+        {
+          "area": "Tracking",
+          "priority": "medium",
+          "recommendation": "Add UTM tracking parameters to your destination URLs.",
+          "expected_impact": "Ensures accurate tracking of user activity and campaign ROI"
+        }
+      ],
+      "next_steps": [
+        "Set campaign start and end dates",
+        "Configure ad set: define audience targeting, placements, and schedule",
+        "Prepare and upload creative assets (images/videos, copy)",
+        "Assign budget/pacing at the ad set level",
+        "Add UTM parameters to your ad URLs",
+        "Review all settings against Meta ad policies before submission"
+      ],
+      "readiness_score": 40
+    },
+    "metadata": {
+      "agent_name": "Meta Campaign Assistant",
+      "timestamp": "2024-06-20T17:08:36Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-21T04:22:26.381595",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "checklist": [
+        {
+          "category": "Campaign Setup",
+          "items": [
+            {
+              "item": "Campaign name defined",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign objective set to Traffic",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign budget set (min $5/day or equivalent over total schedule)",
+              "status": "complete",
+              "recommendation": ""
+            },
+            {
+              "item": "Campaign schedule (start/end dates)",
+              "status": "incomplete",
+              "recommendation": "Specify campaign start and end dates to ensure spending aligns with your goals and optimal learning phase."
+            }
+          ]
+        },
+        {
+          "category": "Audience",
+          "items": [
+            {
+              "item": "Audience targeting (demographics, location, interests, behaviors)",
+              "status": "incomplete",
+              "recommendation": "Define your target audience parameters to reach the right users."
+            },
+            {
+              "item": "Audience size optimization (1,000-50,000 for traffic objective)",
+              "status": "incomplete",
+              "recommendation": "Aim for an initial audience size within this range for most effective delivery."
+            }
+          ]
+        },
+        {
+          "category": "Creative",
+          "items": [
+            {
+              "item": "Ad creative (image or video)",
+              "status": "incomplete",
+              "recommendation": "Upload creative assets that meet Meta quality and format standards."
+            },
+            {
+              "item": "Ad copy (headline, primary text, description, CTA)",
+              "status": "incomplete",
+              "recommendation": "Write engaging ad copy; keep headlines under 40 characters and primary text under 125 characters."
+            }
+          ]
+        },
+        {
+          "category": "Budget",
+          "items": [
+            {
+              "item": "Budget allocation to ad set",
+              "status": "incomplete",
+              "recommendation": "Assign budget and pacing at the ad set level after it is created."
+            }
+          ]
+        },
+        {
+          "category": "Tracking",
+          "items": [
+            {
+              "item": "Link tracking and UTM parameters",
+              "status": "incomplete",
+              "recommendation": "Add UTM parameters to your URLs to measure campaign performance accurately."
+            }
+          ]
+        },
+        {
+          "category": "Compliance",
+          "items": [
+            {
+              "item": "Meta policy adherence",
+              "status": "incomplete",
+              "recommendation": "Ensure your ad content follows Meta\u2019s Ad Policies (no restricted content, legal requirements met)."
+            }
+          ]
+        }
+      ],
+      "validation_results": {
+        "overall_status": "needs_improvement",
+        "critical_issues": [
+          "Ad set not configured: Audience, placements, schedule, and creative are missing"
+        ],
+        "warnings": [
+          "Campaign schedule not set \u2013 risk of budget overspending or under-delivery"
+        ],
+        "suggestions": [
+          "Define your audience to ensure ads are delivered to the right users",
+          "Upload and finalize creative to maximize engagement and ad quality",
+          "Add UTM parameters to landing page URL to support analytics",
+          "Set campaign schedule for optimal budget pacing"
+        ]
+      },
+      "optimization_recommendations": [
+        {
+          "area": "Targeting",
+          "priority": "high",
+          "recommendation": "Define demographic, interests, and behaviors relevant to your offer for more qualified traffic.",
+          "expected_impact": "Higher relevance score and improved CTR"
+        },
+        {
+          "area": "Budget",
+          "priority": "medium",
+          "recommendation": "Set a daily budget of at least $5 per ad set for consistent delivery.",
+          "expected_impact": "Help maintain campaign learning phase and improve results"
+        },
+        {
+          "area": "Creative",
+          "priority": "high",
+          "recommendation": "Prepare multiple creative variations for A/B testing to identify top performers.",
+          "expected_impact": "Boosts engagement rate and reduces cost per click"
+        },
+        {
+          "area": "Tracking",
+          "priority": "medium",
+          "recommendation": "Add UTM tracking parameters to your destination URLs.",
+          "expected_impact": "Ensures accurate tracking of user activity and campaign ROI"
+        }
+      ],
+      "next_steps": [
+        "Set campaign start and end dates",
+        "Configure ad set: define audience targeting, placements, and schedule",
+        "Prepare and upload creative assets (images/videos, copy)",
+        "Assign budget/pacing at the ad set level",
+        "Add UTM parameters to your ad URLs",
+        "Review all settings against Meta ad policies before submission"
+      ],
+      "readiness_score": 40
+    },
+    "metadata": {
+      "agent_name": "Meta Campaign Assistant",
+      "timestamp": "2024-06-20T17:08:36Z"
+    }
+  },
+  "test_passed": true
+}
